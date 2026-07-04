@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Cast Your Vote{% endblock %}
+{% block nav_links %}
+  <a href="{{ url_for('public_results') }}">Results</a>
+  <span style="color:#dbe4fa; font-size:0.85rem; padding:8px 6px;">Voter ID: {{ user['voter_id'] }}</span>
+  <a href="{{ url_for('logout') }}" class="cta">Logout</a>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+
+  {% if election['published'] %}
+    <div class="winner-banner">
+      <div class="crown">🏆</div>
+      <h2>{{ election['winner'] }}</h2>
+      <p>has won the election — official results have been published.</p>
+    </div>
+  {% endif %}
+
+  {% if already_voted %}
+    <div class="card">
+      <h2 class="section-title">✅ Vote Recorded</h2>
+      <p>Thank you, <strong>{{ user['name'] }}</strong>. Your vote has already been securely recorded on the blockchain and cannot be changed or cast again.</p>
+      <a class="btn btn-outline" href="{{ url_for('public_results') }}">View Public Results</a>
+    </div>
+  {% else %}
+    <h2 class="section-title">Step 1 — Choose a Party</h2>
+    <div class="party-grid" id="partyGrid">
+      {% for p in parties %}
+      <div class="party-card" data-party="{{ p['name'] }}" onclick="selectParty(this)">
+        <div class="symbol">{{ p['symbol'] }}</div>
+        <div class="name">{{ p['name'] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <h2 class="section-title">Step 2 — Biometric Verification</h2>
+    <div class="bio-box" id="bioBox">
+      <div class="bio-icon">🔒</div>
+      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--muted);">
+        You must verify with your enrolled fingerprint/Face ID immediately before your vote is submitted.
+        This confirms the person in front of the device right now is the registered voter.
+      </p>
+    </div>
+    <button id="verifyBtn" class="btn btn-outline btn-block">👆 Verify Fingerprint / Face ID</button>
+
+    <h2 class="section-title">Step 3 — Submit</h2>
+    <button id="submitBtn" class="btn btn-accent btn-block" disabled>Cast My Vote</button>
+    <div id="statusMsg" class="flash" style="display:none;"></div>
+  {% endif %}
+</div>
+
+<div class="modal-overlay" id="voteModal">
+  <div class="modal-box">
+    <div class="modal-icon">✓</div>
+    <h3>You Have Voted!</h3>
+    <p>Your vote has been securely sealed on the blockchain and cannot be changed.</p>
+    <div class="block-hash" id="modalBlockInfo"></div>
+    <button class="btn btn-primary" style="margin-top:8px;" onclick="window.location.reload()">Done</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/webauthn-helpers.js') }}"></script>
+<script>
+let selectedParty = null;
+let biometricOk = false;
+
+function selectParty(el) {
+  document.querySelectorAll('.party-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedParty = el.dataset.party;
+  updateSubmitState();
+}
+
+function updateSubmitState() {
+  document.getElementById('submitBtn').disabled = !(selectedParty && biometricOk);
+}
+
+const verifyBtn = document.getElementById('verifyBtn');
+if (verifyBtn) {
+  verifyBtn.addEventListener('click', async () => {
+    const statusEl = document.getElementById('statusMsg');
+    verifyBtn.disabled = true;
+    verifyBtn.textContent = 'Waiting for your device...';
+
+    try {
+      const optionsResp = await fetch('/webauthn/authentication-options', { method: 'POST' });
+      const options = await optionsResp.json();
+      if (options.error) throw new Error(options.error);
+
+      const publicKeyOptions = preformatAuthenticationOptions(options);
+      const assertion = await navigator.credentials.get({ publicKey: publicKeyOptions });
+      const formatted = formatAuthenticationCredential(assertion);
+
+      const verifyResp = await fetch('/webauthn/verify-authentication', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formatted)
+      });
+      const result = await verifyResp.json();
+
+      if (result.verified) {
+        biometricOk = true;
+        document.getElementById('bioBox').classList.add('verified');
+        document.getElementById('bioBox').querySelector('.bio-icon').textContent = '✅';
+        verifyBtn.textContent = '✅ Verified';
+        updateSubmitState();
+      } else {
+        throw new Error(result.error || 'Verification failed.');
+      }
+    } catch (err) {
+      statusEl.style.display = 'block';
+      statusEl.className = 'flash error';
+      statusEl.textContent = 'Biometric verification failed: ' + err.message;
+      verifyBtn.disabled = false;
+      verifyBtn.textContent = '👆 Try Again';
+    }
+  });
+}
+
+const submitBtn = document.getElementById('submitBtn');
+if (submitBtn) {
+  submitBtn.addEventListener('click', async () => {
+    const statusEl = document.getElementById('statusMsg');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting to blockchain...';
+
+    try {
+      const resp = await fetch('/cast-vote', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ party: selectedParty })
+      });
+      const result = await resp.json();
+      if (result.success) {
+        document.getElementById('modalBlockInfo').textContent = `Block #${result.block_index} — ${result.block_hash}`;
+        document.getElementById('voteModal').classList.add('show');
+      } else {
+        throw new Error(result.error || 'Vote failed.');
+      }
+    } catch (err) {
+      statusEl.style.display = 'block';
+      statusEl.className = 'flash error';
+      statusEl.textContent = err.message;
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Cast My Vote';
+    }
+  });
+}
+</script>
+{% endblock %}

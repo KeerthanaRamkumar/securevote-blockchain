@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Election Results{% endblock %}
+{% block nav_links %}
+  <a href="{{ url_for('home') }}">Home</a>
+  <a href="{{ url_for('login_step1') }}" class="cta">Voter Login</a>
+{% endblock %}
+{% block content %}
+<div class="wrap">
+  {% if election['published'] %}
+    <div class="winner-banner">
+      <div class="crown">🏆</div>
+      <h2>{{ election['winner'] }}</h2>
+      <p>has officially won the election.</p>
+    </div>
+  {% else %}
+    <div class="card">
+      <h2 class="section-title">Results Not Yet Published</h2>
+      <p style="color:var(--muted);">The election administrator has not published the final results yet. Please check back later.</p>
+    </div>
+  {% endif %}
+
+  <h2 class="section-title">Current Vote Count</h2>
+  <div class="card">
+    {% if tally %}
+      {% set max_votes = tally.values() | max %}
+      {% for party, count in tally.items() %}
+      <div class="tally-bar-row">
+        <div class="label-row"><span>{{ party }}</span><span><strong>{{ count }}</strong> votes</span></div>
+        <div class="tally-bar-bg"><div class="tally-bar-fill" style="width: {{ (count / max_votes * 100) if max_votes else 0 }}%;"></div></div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p style="color:var(--muted);">No votes cast yet.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

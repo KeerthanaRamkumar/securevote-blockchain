@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Enroll Biometric{% endblock %}
+{% block content %}
+<div class="center-wrap">
+  <div class="card auth-card">
+    <h1>Enroll Your Biometric</h1>
+    <p class="sub">Voter ID: <strong>{{ voter_id }}</strong></p>
+
+    <div class="bio-box" id="bioBox">
+      <div class="bio-icon">🔒</div>
+      <p style="margin:10px 0 0; font-size:0.9rem; color:var(--muted);">
+        Click below and your device will prompt you for your real fingerprint,
+        Face ID, Windows Hello, or security key — whatever your device supports.
+        This uses the browser's WebAuthn API, not a simulation.
+      </p>
+    </div>
+
+    <div id="statusMsg" class="flash" style="display:none;"></div>
+
+    <button id="enrollBtn" class="btn btn-accent btn-block">👆 Enroll Fingerprint / Face ID</button>
+  </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/webauthn-helpers.js') }}"></script>
+<script>
+document.getElementById('enrollBtn').addEventListener('click', async () => {
+  const statusEl = document.getElementById('statusMsg');
+  const btn = document.getElementById('enrollBtn');
+  btn.disabled = true;
+  btn.textContent = 'Waiting for your device...';
+
+  try {
+    const optionsResp = await fetch('/webauthn/registration-options', { method: 'POST' });
+    if (!optionsResp.ok) throw new Error('Could not start enrollment.');
+    const options = await optionsResp.json();
+
+    const publicKeyOptions = preformatRegistrationOptions(options);
+    const credential = await navigator.credentials.create({ publicKey: publicKeyOptions });
+    const formatted = formatRegistrationCredential(credential);
+
+    const verifyResp = await fetch('/webauthn/verify-registration', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(formatted)
+    });
+    const result = await verifyResp.json();
+
+    if (result.verified) {
+      document.getElementById('bioBox').classList.add('verified');
+      document.getElementById('bioBox').querySelector('.bio-icon').textContent = '✅';
+      statusEl.style.display = 'block';
+      statusEl.className = 'flash success';
+      statusEl.textContent = 'Biometric enrolled successfully! Redirecting to login...';
+      setTimeout(() => window.location.href = "{{ url_for('login_step1') }}", 1500);
+    } else {
+      throw new Error(result.error || 'Verification failed.');
+    }
+  } catch (err) {
+    statusEl.style.display = 'block';
+    statusEl.className = 'flash error';
+    statusEl.textContent = 'Enrollment failed: ' + err.message + '. Make sure your device has a fingerprint/Face ID sensor enabled, and that you are on http://localhost or https.';
+    btn.disabled = false;
+    btn.textContent = '👆 Try Again';
+  }
+});
+</script>
+{% endblock %}

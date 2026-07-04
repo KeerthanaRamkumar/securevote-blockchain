@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Login — Step 1{% endblock %}
+{% block nav_links %}
+  <a href="{{ url_for('home') }}">Home</a>
+  <a href="{{ url_for('register') }}">Register</a>
+  <a href="{{ url_for('admin_login') }}" class="cta">Admin Login</a>
+{% endblock %}
+{% block content %}
+<div class="center-wrap">
+  <div class="card auth-card">
+    <div class="step-indicator">
+      <div class="step active"><span>1</span>Username</div>
+      <div class="step-line"></div>
+      <div class="step"><span>2</span>Voter ID &amp; Password</div>
+    </div>
+
+    <h1>Welcome Back</h1>
+    <p class="sub">Enter your username to begin secure login.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <label>Username</label>
+      <input type="text" name="username" required autofocus placeholder="Enter your username">
+
+      <label>Security Check</label>
+      <div class="captcha-row">
+        <img id="captchaImg" src="{{ url_for('captcha_image') }}" alt="captcha">
+        <button type="button" class="captcha-refresh" onclick="refreshCaptcha()" title="Refresh code">⟳</button>
+      </div>
+      <input type="text" name="captcha" placeholder="Type the code shown above" required style="margin-top:10px; letter-spacing:2px; text-transform:uppercase;">
+
+      <button type="submit" class="btn btn-primary">Continue →</button>
+    </form>
+
+    <div class="footer-link">New voter? <a href="{{ url_for('register') }}">Register here</a></div>
+  </div>
+</div>
+
+<script>
+function refreshCaptcha() {
+  document.getElementById('captchaImg').src = "{{ url_for('captcha_image') }}?t=" + Date.now();
+}
+</script>
+{% endblock %}

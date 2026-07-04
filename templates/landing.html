@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}SecureVote — Blockchain Voting System{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <span class="eyebrow">Academic Project · Blockchain + Biometric Security</span>
+  <h1>Secure. Transparent.<br>Tamper-Proof Voting.</h1>
+  <p class="lead">SecureVote uses blockchain hash-chaining and real device biometric verification (WebAuthn) to make sure every vote is counted once, counted correctly, and cannot be silently altered.</p>
+  <div class="hero-actions">
+    <a href="{{ url_for('login_step1') }}" class="btn btn-accent">Login to Vote</a>
+    <a href="{{ url_for('register') }}" class="btn btn-outline" style="background:white;">Register as Voter</a>
+  </div>
+</section>
+
+<div class="stats-strip">
+  <div class="stat-pill"><div class="num">{{ stats.voters }}</div><div class="label">Registered Voters</div></div>
+  <div class="stat-pill"><div class="num">{{ stats.votes }}</div><div class="label">Votes Cast</div></div>
+  <div class="stat-pill"><div class="num">{{ stats.parties }}</div><div class="label">Contesting Parties</div></div>
+  <div class="stat-pill"><div class="num">{{ stats.blocks }}</div><div class="label">Blockchain Blocks Sealed</div></div>
+</div>
+
+<section class="landing-section">
+  <h2>Why SecureVote</h2>
+  <p class="section-sub">Every layer of this system is designed to close a specific gap in traditional and naive online voting.</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <div class="icon">🔗</div>
+      <h3>Blockchain-Sealed Ballots</h3>
+      <p>Every vote is stored in a SHA-256 hash-chained block. Editing any past vote breaks the chain, making tampering mathematically detectable.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🔒</div>
+      <h3>Real Biometric Verification</h3>
+      <p>Voting requires your device's actual fingerprint or Face ID sensor via WebAuthn — not a simulated check — right before the vote is sealed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🛡️</div>
+      <h3>CAPTCHA-Protected Login</h3>
+      <p>A freshly generated image CAPTCHA blocks automated/bot login attempts on every session.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">📊</div>
+      <h3>Real-Time Results</h3>
+      <p>Vote tallies update live as ballots are cast, visible to both election administrators and the public results page.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🚫</div>
+      <h3>One Voter, One Vote</h3>
+      <p>Voting eligibility is checked against both the database and the blockchain itself, so a single voter cannot cast more than one ballot.</p>
+    </div>
+    <div class="feature-card">
+      <div class="icon">🧾</div>
+      <h3>Full Audit Ledger</h3>
+      <p>Administrators can inspect the complete blockchain ledger and run a live integrity check at any time.</p>
+    </div>
+  </div>
+</section>
+
+<section class="landing-section" style="padding-top:0;">
+  <h2>How Voting Works</h2>
+  <p class="section-sub">Four steps stand between registration and a sealed, counted vote.</p>
+  <div class="feature-grid">
+    <div class="feature-card">
+      <h3>1. Register</h3>
+      <p>Create your account with a username, Voter ID, and password.</p>
+    </div>
+    <div class="feature-card">
+      <h3>2. Verify</h3>
+      <p>Log in with your username + CAPTCHA, then confirm your Voter ID and password.</p>
+    </div>
+    <div class="feature-card">
+      <h3>3. Authenticate</h3>
+      <p>Confirm your identity with your device's real fingerprint/Face ID sensor.</p>
+    </div>
+    <div class="feature-card">
+      <h3>4. Vote</h3>
+      <p>Choose your party — your vote is sealed into the blockchain instantly.</p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

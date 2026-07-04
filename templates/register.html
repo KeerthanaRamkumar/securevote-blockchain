@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Voter Registration{% endblock %}
+{% block content %}
+<div class="center-wrap">
+  <div class="card auth-card">
+    <h1>Voter Registration</h1>
+    <p class="sub">Create your account, then enroll your device's fingerprint/Face ID for biometric voting.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <label>Username</label>
+      <input type="text" name="username" placeholder="Choose a username" required>
+
+      <label>Voter ID</label>
+      <input type="text" name="voter_id" placeholder="e.g. TN-2026-000123" required>
+
+      <label>Full Name</label>
+      <input type="text" name="name" required>
+
+      <label>Email</label>
+      <input type="email" name="email" required>
+
+      <label>Password</label>
+      <input type="password" name="password" minlength="6" required>
+
+      <button type="submit" class="btn btn-primary">Continue to Biometric Enrollment →</button>
+    </form>
+
+    <div class="footer-link">Already registered? <a href="{{ url_for('login_step1') }}">Login</a></div>
+  </div>
+</div>
+{% endblock %}

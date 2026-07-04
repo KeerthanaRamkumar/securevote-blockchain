@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SecureVote — Blockchain Voting System{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="{{ url_for('home') }}">🗳️ SecureVote <span class="chip">Blockchain</span></a>
+    <button class="nav-toggle" onclick="document.getElementById('navLinks').classList.toggle('open')">☰</button>
+    <div class="nav-links" id="navLinks">
+      {% block nav_links %}
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('public_results') }}">Results</a>
+        <a href="{{ url_for('login_step1') }}">Voter Login</a>
+        <a href="{{ url_for('register') }}" class="cta">Register</a>
+      {% endblock %}
+    </div>
+  </nav>
+
+  {% block content %}{% endblock %}
+
+  {% block footer %}
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <div class="footer-brand">🗳️ SecureVote</div>
+        <p>A blockchain-secured electronic voting platform built to ensure every vote is transparent, tamper-evident, and verifiably counted — with biometric identity checks to prevent duplicate or fraudulent voting.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Quick Links</h4>
+        <a href="{{ url_for('home') }}">Home</a>
+        <a href="{{ url_for('login_step1') }}">Voter Login</a>
+        <a href="{{ url_for('register') }}">Register to Vote</a>
+        <a href="{{ url_for('public_results') }}">Election Results</a>
+        <a href="{{ url_for('admin_login') }}">Admin Portal</a>
+      </div>
+      <div class="footer-col">
+        <h4>About This System</h4>
+        <p>Built as an academic project demonstrating blockchain-based tamper-evidence and WebAuthn biometric verification in electronic voting.</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 SecureVote Blockchain Voting System. All Rights Reserved.</div>
+  </footer>
+  {% endblock %}
+</body>
+</html>
